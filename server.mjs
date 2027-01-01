@@ -15,7 +15,7 @@ const names = Object.keys(manufacturers);
 const server = new McpServer({ name: 'vibe-manufacturing', version: '0.1.0' }, {
   instructions: 'Prices and prepares manufacturing orders. Nothing here orders or pays: the user does that on the manufacturer\'s website. '
     + 'Quotes upload design files to the manufacturer, so only quote files the user asked to have quoted. '
-    + 'Before save_pcb_to_cart or save_part_to_cart, show the user the total and get their yes. Before remove_from_cart, name the item and get their yes. Before cancel_order, name the order and its file, and get their yes.',
+    + 'Before save_pcb_to_cart or save_part_to_cart, show the user the total and get their yes. Call edit_cart_item without confirm_total_usd first, show the user what changes and the new total, and get their yes before calling it with one. Before remove_from_cart, name the item and get their yes. Before cancel_order, name the order and its file, and get their yes.',
 });
 
 const manufacturer = z.enum(names).describe('Which manufacturer');
@@ -92,6 +92,24 @@ tool('save_part_to_cart', 'Save a 3D print or CNC part to the user\'s cart at th
   { ...part, used_for: z.string().describe('What the part is, as customs will read it, such as Plastic Enclosure. Ask the user; a wrong value lists the choices'), confirm_total_usd: z.number().describe('The total before shipping that the user agreed to') },
   WRITES, (m, a) => m.addPartToCart(a.process, a.model, { ...partChoices(a), description: a.used_for, confirm: a.confirm_total_usd }));
 tool('view_cart', 'List what is in the user\'s cart.', { manufacturer }, READS, (m) => m.listCart());
+tool('edit_cart_item', 'Change an item in the user\'s cart in place: an assembled board, 3D print or CNC part. Give only what should change; the rest stays as it is, but the price is worked out again at today\'s rates. A part\'s model cannot be swapped: save the new one, then remove this. '
+  + 'Without confirm_total_usd it saves nothing and answers with the settings and total before and after. With it, call only after the user agreed to that total.', {
+  manufacturer, code: z.string().describe('The item\'s code from view_cart'), country: board.country,
+  quantity: z.number().int().positive().optional(),
+  colour: z.string().optional().describe('Boards and 3D prints'),
+  finish: z.string().optional().describe('Boards: osp, hasl, leadfree-hasl or enig. Parts: a name from part_options'),
+  thickness_mm: z.number().optional().describe('Boards only'),
+  copper_oz: z.number().optional().describe('Boards only: 1 or 2'),
+  gerber: file(['.zip'], 'Boards only: new Gerber and drill files').optional(), bom: bom.optional().describe('Boards only: a new parts list'), cpl: cpl.optional().describe('Boards only: a new placement file'),
+  material: z.string().optional().describe('Parts only, from part_options'),
+  tolerance: z.string().optional().describe('CNC only, from part_options'),
+  build_time: z.string().optional().describe('Parts only, such as Expedited'),
+  used_for: z.string().optional().describe('What it is, as customs will read it. Only needed to change it, or when a new material asks for it'),
+  confirm_total_usd: z.number().optional().describe('The new total before shipping that the user agreed to'),
+}, { readOnlyHint: false, destructiveHint: true }, (m, a) => m.editCartItem(a.code, {
+  country: a.country, qty: a.quantity, colour: a.colour, finish: a.finish, thickness: a.thickness_mm, copper: a.copper_oz, gerber: a.gerber, bom: a.bom, cpl: a.cpl,
+  material: a.material, tolerance: a.tolerance, buildTime: a.build_time, description: a.used_for, confirm: a.confirm_total_usd,
+}));
 tool('remove_from_cart', 'Remove one item from the user\'s cart. Cannot be undone, so get the user\'s yes first.', { manufacturer, code: z.string().describe('The item\'s code from view_cart') }, { readOnlyHint: false, destructiveHint: true }, (m, a) => m.removeFromCart(a.code));
 tool('view_orders', 'List the user\'s latest orders at the manufacturer, with their status and whether each can still be cancelled.', { manufacturer, checkouts: z.number().int().min(1).max(15).default(3).describe('How many checkouts to go back. One can hold several orders') }, READS, (m, a) => m.listOrders(a.checkouts));
 tool('cancel_order', 'Cancel an order the user has placed, before production starts. Cannot be undone, so get the user\'s yes to this order first. Anything listed under the order\'s "includes" is cancelled with it.',

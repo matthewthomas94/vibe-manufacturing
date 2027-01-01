@@ -51,10 +51,14 @@ and so does part stock.
 - **Unofficial.** Not made or endorsed by any manufacturer. It uses the same private requests as their websites, so it can
   stop working without notice, and a manufacturer can close accounts under its own terms.
 - **Early days.** Board, 3D print and CNC prices matched the manufacturers' own pages when checked. Saving boards, 3D
-  prints and CNC parts to a real cart works. Signing in through the window, `remove_from_cart` and a real `cancel_order` haven't been tried yet.
+  prints and CNC parts to a real cart works, and so does editing prints and CNC parts there. Editing a board in a real cart, signing in through the window, `remove_from_cart` and a real `cancel_order` haven't been tried yet.
 - **Uploads.** Quotes send your design files to the manufacturer. `check_bom` sends only part numbers.
 - **Cart.** Saving needs the exact total you agreed to. `save_pcb_to_cart` works for assembled boards, and refuses if a part is missing.
   Saving goes ahead under the manufacturer's terms of use, as on its website.
+- **Editing the cart.** `edit_cart_item` changes an item in place, like Edit Order in the cart, and shows the old and new total
+  before it saves. Boards: quantity, colour, thickness, finish, copper, Gerber, BOM and placement files. 3D prints and CNC parts: material,
+  colour, finish, tolerance, build time and quantity, but not the model. Editing prices the item again at today's prices.
+  It refuses items with settings it can't keep, such as threads or a remark.
 - **Orders.** `view_orders` lists what you've ordered and whether each can still be cancelled. `cancel_order` cancels one only before
   production starts, which is the manufacturer's own rule. It can't be undone, and the refund is up to the manufacturer. A board's
   assembly is cancelled with the board.
@@ -67,7 +71,7 @@ and so does part stock.
 ## Adding a manufacturer
 
 Add a folder to `manufacturers/` and list it in `server.mjs`. Its `index.mjs` exports the functions the tools call:
-`quote`, `addToCart`, `partOptions`, `quotePart`, `addPartToCart`, `listCart`, `removeFromCart`, `listOrders`, `cancelOrder`, `findPart`, `checkBom`, `signedInNow`, and `signIn` with the page to open
+`quote`, `addToCart`, `partOptions`, `quotePart`, `addPartToCart`, `listCart`, `editCartItem`, `removeFromCart`, `listOrders`, `cancelOrder`, `findPart`, `checkBom`, `signedInNow`, and `signIn` with the page to open
 and how to recognise and keep a sign-in. Another way of making parts, such as sheet metal, also needs adding to
 `process` in `server.mjs`.
 

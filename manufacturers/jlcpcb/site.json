@@ -1128,7 +1128,7 @@
      "secretkey": "x",
      "content-type": "application/json"
     },
-    "body": "{\"achieveDate\": 0, \"calculationCostsType\": 0, \"orderType\": 0, \"holidayFlag\": false, \"pcbGerberResult\": 0, \"pcbGoodsRequest\": {}, \"smtGoodRequest\": {}}"
+    "body": "{\"achieveDate\": 0, \"calculationCostsType\": 0, \"orderType\": 0, \"holidayFlag\": false, \"pcbGerberResult\": 0, \"pcbGoodsRequest\": {}, \"smtGoodRequest\": {}, \"cartAccessId\": \"\"}"
    },
    "trigger": {
     "url": "https://cart.jlcpcb.com/quote"
@@ -1178,6 +1178,11 @@
      "name": "smtGoodRequest",
      "type": "object",
      "description": "the assembly"
+    },
+    {
+     "name": "cartAccessId",
+     "type": "string",
+     "description": "the cart item being edited, or empty for a new one"
     }
    ],
    "slots": [
@@ -1240,6 +1245,13 @@
      "at": [
       "body",
       "json:/smtGoodRequest"
+     ]
+    },
+    {
+     "param": "cartAccessId",
+     "at": [
+      "body",
+      "json:/cartAccessId"
      ]
     }
    ],
@@ -1369,7 +1381,7 @@
      "secretkey": "x",
      "content-type": "application/json"
     },
-    "body": "{\"achieveDate\": 0, \"calculationCostsType\": 0, \"orderType\": 0, \"holidayFlag\": false, \"pcbGerberResult\": 0, \"pcbGoodsRequest\": {}, \"smtGoodRequest\": {}, \"assistSubmitFlag\": false}"
+    "body": "{\"achieveDate\": 0, \"calculationCostsType\": 0, \"orderType\": 0, \"holidayFlag\": false, \"pcbGerberResult\": 0, \"pcbGoodsRequest\": {}, \"smtGoodRequest\": {}, \"assistSubmitFlag\": false, \"cartAccessId\": \"\"}"
    },
    "trigger": {
     "url": "https://cart.jlcpcb.com/quote"
@@ -1424,6 +1436,11 @@
      "name": "assistSubmitFlag",
      "type": "boolean",
      "description": "false"
+    },
+    {
+     "name": "cartAccessId",
+     "type": "string",
+     "description": "the cart item being edited, or empty for a new one"
     }
    ],
    "slots": [
@@ -1493,6 +1510,13 @@
      "at": [
       "body",
       "json:/assistSubmitFlag"
+     ]
+    },
+    {
+     "param": "cartAccessId",
+     "at": [
+      "body",
+      "json:/cartAccessId"
      ]
     }
    ],
@@ -2933,6 +2957,245 @@
      "at": [
       "body",
       "json:/orders"
+     ]
+    }
+   ],
+   "response": {
+    "shape": {
+     "code": "number"
+    }
+   }
+  },
+  {
+   "name": "boardInCart",
+   "description": "One board in the cart, with its assembly and every setting.",
+   "readOnly": true,
+   "request": {
+    "method": "GET",
+    "url": "https://cart.jlcpcb.com/api/overseas-core-platform/shoppingCart/cartDetail?cartAccessId=x&addSoon=1&smtReorderFlag=true",
+    "headers": {
+     "accept": "application/json",
+     "x-xsrf-token": "x",
+     "secretkey": "x"
+    }
+   },
+   "trigger": {
+    "url": "https://cart.jlcpcb.com/quote"
+   },
+   "match": {
+    "method": "GET",
+    "host": "cart.jlcpcb.com",
+    "path": "/api/overseas-core-platform/shoppingCart/cartDetail"
+   },
+   "params": [
+    {
+     "name": "key",
+     "type": "string",
+     "description": "keyId from secretKey"
+    },
+    {
+     "name": "cartAccessId",
+     "type": "string",
+     "description": ""
+    }
+   ],
+   "slots": [
+    {
+     "ref": "cookie:XSRF-TOKEN",
+     "at": [
+      "header:x-xsrf-token"
+     ]
+    },
+    {
+     "param": "key",
+     "at": [
+      "header:secretkey"
+     ]
+    },
+    {
+     "param": "cartAccessId",
+     "at": [
+      "query:cartAccessId"
+     ]
+    }
+   ],
+   "response": {
+    "shape": {
+     "code": "number"
+    }
+   }
+  },
+  {
+   "name": "savedParts",
+   "description": "The parts picked earlier for a board, once it is the temporary draft.",
+   "readOnly": true,
+   "request": {
+    "method": "POST",
+    "url": "https://cart.jlcpcb.com/api/overseas-core-platform/bomCpl/select/by/file",
+    "headers": {
+     "accept": "application/json",
+     "x-xsrf-token": "x",
+     "secretkey": "x",
+     "content-type": "application/json"
+    },
+    "body": "{\"fileAccessId\": \"\"}"
+   },
+   "trigger": {
+    "url": "https://cart.jlcpcb.com/quote"
+   },
+   "match": {
+    "method": "POST",
+    "host": "cart.jlcpcb.com",
+    "path": "/api/overseas-core-platform/bomCpl/select/by/file"
+   },
+   "params": [
+    {
+     "name": "key",
+     "type": "string",
+     "description": "keyId from secretKey"
+    },
+    {
+     "name": "fileAccessId",
+     "type": "string",
+     "description": ""
+    }
+   ],
+   "slots": [
+    {
+     "ref": "cookie:XSRF-TOKEN",
+     "at": [
+      "header:x-xsrf-token"
+     ]
+    },
+    {
+     "param": "key",
+     "at": [
+      "header:secretkey"
+     ]
+    },
+    {
+     "param": "fileAccessId",
+     "at": [
+      "body",
+      "json:/fileAccessId"
+     ]
+    }
+   ],
+   "response": {
+    "shape": {
+     "code": "number"
+    }
+   }
+  },
+  {
+   "name": "printInCart",
+   "description": "One 3D print in the cart, with its settings.",
+   "readOnly": true,
+   "request": {
+    "method": "GET",
+    "url": "https://cart.jlcpcb.com/api/overseas3dpOrderPlatform/tdpCart/cartDetail?cartAccessId=x",
+    "headers": {
+     "accept": "application/json",
+     "x-xsrf-token": "x",
+     "secretkey": "x"
+    }
+   },
+   "trigger": {
+    "url": "https://cart.jlcpcb.com/quote"
+   },
+   "match": {
+    "method": "GET",
+    "host": "cart.jlcpcb.com",
+    "path": "/api/overseas3dpOrderPlatform/tdpCart/cartDetail"
+   },
+   "params": [
+    {
+     "name": "key",
+     "type": "string",
+     "description": "keyId from secretKey"
+    },
+    {
+     "name": "cartAccessId",
+     "type": "string",
+     "description": ""
+    }
+   ],
+   "slots": [
+    {
+     "ref": "cookie:XSRF-TOKEN",
+     "at": [
+      "header:x-xsrf-token"
+     ]
+    },
+    {
+     "param": "key",
+     "at": [
+      "header:secretkey"
+     ]
+    },
+    {
+     "param": "cartAccessId",
+     "at": [
+      "query:cartAccessId"
+     ]
+    }
+   ],
+   "response": {
+    "shape": {
+     "code": "number"
+    }
+   }
+  },
+  {
+   "name": "cncInCart",
+   "description": "One CNC part in the cart, with its settings.",
+   "readOnly": true,
+   "request": {
+    "method": "GET",
+    "url": "https://cart.jlcpcb.com/api/overseas3dpOrderPlatform/cncCart/getCartDetails?shoppingCartAccessId=x",
+    "headers": {
+     "accept": "application/json",
+     "x-xsrf-token": "x",
+     "secretkey": "x"
+    }
+   },
+   "trigger": {
+    "url": "https://cart.jlcpcb.com/quote"
+   },
+   "match": {
+    "method": "GET",
+    "host": "cart.jlcpcb.com",
+    "path": "/api/overseas3dpOrderPlatform/cncCart/getCartDetails"
+   },
+   "params": [
+    {
+     "name": "key",
+     "type": "string",
+     "description": "keyId from secretKey"
+    },
+    {
+     "name": "shoppingCartAccessId",
+     "type": "string",
+     "description": ""
+    }
+   ],
+   "slots": [
+    {
+     "ref": "cookie:XSRF-TOKEN",
+     "at": [
+      "header:x-xsrf-token"
+     ]
+    },
+    {
+     "param": "key",
+     "at": [
+      "header:secretkey"
+     ]
+    },
+    {
+     "param": "shoppingCartAccessId",
+     "at": [
+      "query:shoppingCartAccessId"
      ]
     }
    ],

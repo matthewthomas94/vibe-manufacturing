@@ -7,9 +7,12 @@ import { tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSheet } from 'read-excel-file/node';
+import { changeInCart, findInCart, growCart } from './cart.mjs';
+import { editPart, partInCart } from './parts.mjs';
 import { asFile, forgetKey, jlc, NOT_SIGNED_IN, pick, shippingOptions, signedIn, signedInNow, sleep } from './request.mjs';
 
 export { cancelOrder, listOrders } from './orders.mjs';
+export { listCart, removeFromCart } from './cart.mjs';
 export { addPartToCart, partOptions, quotePart } from './parts.mjs';
 export { signedInNow };
 
@@ -28,7 +31,10 @@ const shipTo = (country) => (url, init) => {
 
 /** Upload a Gerber zip and return what JLCPCB reads from it. */
 export async function readGerber(path) {
-  const { fileId } = await jlc('uploadGerber', {}, { allowWrites: true, idempotencyKey: randomUUID(), files: { gerber: asFile(path, 'application/zip') } });
+  return readUploaded((await jlc('uploadGerber', {}, { allowWrites: true, idempotencyKey: randomUUID(), files: { gerber: asFile(path, 'application/zip') } })).fileId);
+}
+
+async function readUploaded(fileId) {
   for (let i = 0; i < 40; i++) {
     const d = await jlc('readGerber', { fileId });
     if (d.head === 'ok') {
@@ -52,8 +58,13 @@ export async function readGerber(path) {
 }
 
 /** Price a board, with assembly when given a BOM and CPL. Returns the board, the price in USD, build times and shipping options. */
-export async function quote(path, { qty = 5, colour = 'Green', thickness = 1.6, finish, copper = 1, country, bom, cpl, assembly = 'economic' } = {}) {
-  if (!bom !== !cpl) throw new Error('assembly needs both bom and cpl');
+export async function quote(path, options = {}) {
+  if (!options.bom !== !options.cpl) throw new Error('assembly needs both bom and cpl');
+  return price(path, options);
+}
+
+/** `held` is an assembled board already in the cart. What is not given anew, files included, stays as it is there. */
+async function price(path, { qty = 5, colour = 'Green', thickness = 1.6, finish, copper = 1, country, bom, cpl, assembly = 'economic' }, held) {
   if (!['economic', 'standard'].includes(assembly)) throw new Error('assembly must be economic or standard');
   colour = pick(colour, COLOURS, 'colour');
   if (![0.4, 0.6, 0.8, 1, 1.2, 1.6, 2].includes(thickness)) throw new Error('thickness must be 0.4, 0.6, 0.8, 1.0, 1.2, 1.6 or 2.0 mm');
@@ -62,7 +73,7 @@ export async function quote(path, { qty = 5, colour = 'Green', thickness = 1.6, 
   if (!/^[A-Z]{2}$/.test(country)) throw new Error('country must be a two-letter code such as US');
 
   if (bom && !(await signedInNow())) throw new Error(NOT_SIGNED_IN); // before any file is uploaded
-  const g = await readGerber(path);
+  const g = path ? await readGerber(path) : await readUploaded(held.fileId);
   const t = templates[g.layers];
   if (!t) throw new Error(`Only 2 and 4 layer boards are supported; JLCPCB reads ${g.layers} layers`);
   if (g.flex) throw new Error('JLCPCB reads this as a flex board, which is not supported here');
@@ -79,13 +90,13 @@ export async function quote(path, { qty = 5, colour = 'Green', thickness = 1.6, 
   const ask = (time) => jlc('quoteBoard', { board, services: t.orderServiceConfigVos, ...(time && { hours: time.value, hoursId: time.orderAchieveDateNum }) });
   const first = await ask();
   // With assembly the page moves to the build time JLCPCB keeps for assembled boards, which costs nothing extra.
-  const standard = (bom && first.achieveDateList.find((d) => d.smtExclusiveAchieve && !d.price)) || (first.achieveDateList.find((d) => d.checked) ?? first.achieveDateList[0]);
+  const standard = first.achieveDateList.find((d) => d.value === held?.hours) || ((bom || held) && first.achieveDateList.find((d) => d.smtExclusiveAchieve && !d.price)) || (first.achieveDateList.find((d) => d.checked) ?? first.achieveDateList[0]);
   const q = await ask(standard); // the page prices twice too: once for the build times, once with one chosen
-  const a = bom && await quoteAssembly({ board, g, time: standard, bom, cpl, qty, economic: assembly === 'economic', services: t.orderServiceAddCartVos, name: basename(path) });
-  const price = a ? a.total : q.orderCountTolls.dummyMoney;
+  const a = (bom || held) && await quoteAssembly({ board, g, time: standard, bom, cpl, qty, economic: assembly === 'economic', services: t.orderServiceAddCartVos, name: path ? basename(path) : held.name, held });
+  const total = a ? a.total : q.orderCountTolls.dummyMoney;
 
   const ship = await jlc('shipping', {
-    money: price, pcbWeight: q.pcbWeight, totalWeight: a ? a.weight : q.orderTotalWeight, qty,
+    money: total, pcbWeight: q.pcbWeight, totalWeight: a ? a.weight : q.orderTotalWeight, qty,
     length: g.length, width: g.width, packLength: g.length + 8, packWidth: g.width + 8,
   }, { fetchImpl: shipTo(country) });
   const warnings = [];
@@ -93,7 +104,7 @@ export async function quote(path, { qty = 5, colour = 'Green', thickness = 1.6, 
   if (g.halfHoles) warnings.push('castellated holes found; they may cost extra');
   return {
     board: { layers: g.layers, length: g.length, width: g.width, qty, colour, thickness, finish, copper, minHole: g.minHole },
-    priceUSD: price,
+    priceUSD: total,
     buildTime: standard.name,
     ...(a && { assembly: a.summary, save: a.save }),
     shipping: shippingOptions(ship.orderShippingVoList),
@@ -110,17 +121,33 @@ async function sides(cpl) {
   return (has('t') ? 'T' : '') + (has('b') ? 'B' : '');
 }
 
-async function quoteAssembly({ board, g, time: built, bom, cpl, qty, economic, services, name }) {
-  const side = await sides(cpl), hours = built.value;
+async function matchParts({ boardId, bomNo, cplNo, g, assembly, hours }) {
+  await signedIn('analyseParts', { pcbGoodsAccessId: boardId, bomFileNo: bomNo, coordinateFileNo: cplNo }, { write: true });
+  let st;
+  for (let i = 0; i < 60; i++) {
+    st = await signedIn('analyseStatus', { bomFileNo: bomNo });
+    if (st.failedMsg) throw new Error(`JLCPCB could not read the parts files: ${st.failedMsg}`);
+    if (st.taskState === 4) break;
+    await sleep(1000);
+  }
+  if (st.taskState !== 4) throw new Error('JLCPCB took over a minute to match the parts; try again');
+  return signedIn('matchedParts', {
+    fileAccessId: g.fileId, checkDesignatorFlag: true, checkSpellBordFlag: true,
+    smtGoodsParam: { ...assembly, autoConfirmDfmFlag: true, bomFileNo: bomNo, coordinateFileNo: cplNo, bomParsingTaskId: st.bomParsingTaskId, pcbAchieveTime: hours },
+  }, { write: true });
+}
+
+async function quoteAssembly({ board, g, time: built, bom, cpl, qty, economic, services, name, held }) {
+  const side = cpl ? await sides(cpl) : held.side, hours = built.value;
   if (!side) throw new Error('The CPL places no parts on the top or bottom');
   if (side === 'TB' && economic) throw new Error('Parts are on both sides, which needs standard assembly');
   const [bomNo, cplNo, options] = await Promise.all([
-    signedIn('uploadParts', { kind: 'bom' }, { write: true, message: true, files: { file: asFile(bom, TABLES[extname(bom).toLowerCase()]) } }),
-    signedIn('uploadParts', { kind: 'coordinate' }, { write: true, message: true, files: { file: asFile(cpl, TABLES[extname(cpl).toLowerCase()]) } }),
+    bom ? signedIn('uploadParts', { kind: 'bom' }, { write: true, message: true, files: { file: asFile(bom, TABLES[extname(bom).toLowerCase()]) } }) : held.bomNo,
+    cpl ? signedIn('uploadParts', { kind: 'coordinate' }, { write: true, message: true, files: { file: asFile(cpl, TABLES[extname(cpl).toLowerCase()]) } }) : held.cplNo,
     signedIn('assemblyOptions'),
   ]);
   // JLCPCB marks each option as Standard (0), Economic (1) or both (2), and which one it starts on.
-  const config = options.map((o) => ({ serviceItemCode: o.serviceItemCode, childCode: o.childNames.find((c) => c.defaultCheckedFlag && [2, economic ? 1 : 0].includes(c.productType))?.childCode }));
+  const config = held?.config ?? options.map((o) => ({ serviceItemCode: o.serviceItemCode, childCode: o.childNames.find((c) => c.defaultCheckedFlag && [2, economic ? 1 : 0].includes(c.productType))?.childCode }));
   const assembly = {
     bomFileNo: '', coordinateFileNo: '', confirmFile: false, fiducials: 'no', locaitonHole: 'yes', pasteNumber: qty, patchLocation: side, patchType: 'all',
     pcbAType: economic ? 1 : 0, fixtureBackOrderFlag: false, steelBackOrderFlag: false, spellBoardType: 1, increaseWidth: 0, increaseLength: 0, smtPersonalConfigs: config,
@@ -131,19 +158,8 @@ async function quoteAssembly({ board, g, time: built, bom, cpl, qty, economic, s
   }, { write: true });
   const boardId = (await signedIn('draft', { fileId: g.fileId })).pcbGoods.pcbGoodsAccessId;
 
-  await signedIn('analyseParts', { pcbGoodsAccessId: boardId, bomFileNo: bomNo, coordinateFileNo: cplNo }, { write: true });
-  let st;
-  for (let i = 0; i < 60; i++) {
-    st = await signedIn('analyseStatus', { bomFileNo: bomNo });
-    if (st.failedMsg) throw new Error(`JLCPCB could not read the parts files: ${st.failedMsg}`);
-    if (st.taskState === 4) break;
-    await sleep(1000);
-  }
-  if (st.taskState !== 4) throw new Error('JLCPCB took over a minute to match the parts; try again');
-  const found = await signedIn('matchedParts', {
-    fileAccessId: g.fileId, checkDesignatorFlag: true, checkSpellBordFlag: true,
-    smtGoodsParam: { ...assembly, autoConfirmDfmFlag: true, bomFileNo: bomNo, coordinateFileNo: cplNo, bomParsingTaskId: st.bomParsingTaskId, pcbAchieveTime: hours },
-  }, { write: true });
+  // An unchanged board keeps the parts picked for it, which may not be the ones JLCPCB would match today.
+  const found = held && g.fileId === held.fileId && !bom && !cpl ? await signedIn('savedParts', { fileAccessId: g.fileId }) : await matchParts({ boardId, bomNo, cplNo, g, assembly, hours });
   const codes = (l) => l.map((o) => o.serviceItemCode + o.childCode).sort().join(' ');
   const label = (c) => [c.topDesignators, c.bottomDesignators].filter(Boolean).join(',');
   const placed = found.componentList.filter((c) => c.selectStatus === 1 && c.componentCode);
@@ -160,7 +176,7 @@ async function quoteAssembly({ board, g, time: built, bom, cpl, qty, economic, s
   ].filter(([, got, want]) => got !== want);
   if (same.length) throw new Error(`JLCPCB saved something else than asked: ${same.map(([n, got, want]) => `${n} ${got} instead of ${want}`).join(', ')}`);
   const order = {
-    achieveDate: hours, calculationCostsType: 4, orderType: 4, holidayFlag: false, pcbGerberResult: 0, pcbGoodsRequest: { pcbGoodsAccessId: boardId },
+    achieveDate: hours, calculationCostsType: 4, orderType: 4, cartAccessId: held?.id ?? '', holidayFlag: false, pcbGerberResult: 0, pcbGoodsRequest: { pcbGoodsAccessId: boardId },
     smtGoodRequest: {
       // what the page adds for a board with no extra requests
       taskId: 0, timeConsuming: 0, expandTotal: 0, edgeRails: 'no', addPcbConfirmFlag: false, replaceFileOrderFlag: false, patchImgBase64: '', shopCode: '', usageDescription: '', originalSmtOrderCode: '',
@@ -181,7 +197,7 @@ async function quoteAssembly({ board, g, time: built, bom, cpl, qty, economic, s
     /** Saves exactly this quote to the cart. */
     save: async (description) => {
       const all = (await signedIn('categories', { boardId })).flatMap((k) => k.child);
-      const hits = all.filter((k) => k.categoryNameEn.toLowerCase().startsWith(description.toLowerCase()) && !k.otherFlag);
+      const hits = all.filter((k) => (description === undefined && held ? k.key === held.category : k.categoryNameEn.toLowerCase().startsWith(description.toLowerCase()) && !k.otherFlag));
       if (hits.length !== 1) throw new Error(`description must be one of:\n${all.filter((k) => !k.otherFlag).map((k) => `  ${k.categoryNameEn.trim()}`).join('\n')}`);
       const { child, ...category } = hits[0];
       // JLCPCB refuses the cart until the parts are confirmed, as Next on its parts page does.
@@ -189,15 +205,12 @@ async function quoteAssembly({ board, g, time: built, bom, cpl, qty, economic, s
         coordinateFileNo: cplNo, matchBomList: found.componentList.map((c) => ({ ...c, isChecked: placed.includes(c), statusFlag: placed.includes(c) ? 'parts-confirmed' : 'parts-to-be-confirmed' })),
         patchLocation: side, patchNum: qty, patchType: 'all', pcbFileAccessId: boardId, spellBoardType: 1, stencilNumber: 1, matchNumList: found.matchNumList, smtGoodsCacheAccessId: found.smtGoodsCacheAccessId,
       }, { write: true });
-      const before = (await signedIn('cart')).total;
-      await signedIn('addToCart', {
+      const put = () => signedIn('addToCart', {
         ...order, assistSubmitFlag: false,
         // 2 is what the page sends when its placement viewer made no edits file
         smtGoodRequest: { ...order.smtGoodRequest, noEditorFileType: 2, productCategoryRequest: category, smtAchieveDateAccessId: time.smtArchiveDateAccessId, smtArchiveDateAccessId: time.smtArchiveDateAccessId },
       }, { write: true });
-      const after = (await signedIn('cart')).total;
-      if (after <= before) throw new Error('JLCPCB accepted the board but the cart did not grow. Check the cart on jlcpcb.com before trying again');
-      return { items: after };
+      return held ? changeInCart(held.id, put) : growCart(put);
     },
   };
 }
@@ -212,25 +225,68 @@ export async function addToCart(path, { confirm, description, ...options }) {
   return { ...q, cart: await q.save(description) };
 }
 
-/** What is in the cart: one entry per board or part, with a board's assembly added in. */
-export async function listCart() {
-  const { list, total } = await signedIn('cart');
-  const items = (list ?? []).map((i) => {
-    const parts = Object.values(i).filter((g) => g?.goodsCode && g.shoppingCartAccessId);
-    return { id: i.shoppingCartAccessId, code: parts[0]?.goodsCode, name: parts[0]?.gerberFile ?? i.tdpGoods?.tdpGoodsVO?.fileName ?? i.cncGoods?.cncGoodsVO?.fileModelInfo?.fileName3D ?? null, qty: parts[0]?.quantity, usd: +parts.reduce((sum, g) => sum + (g.price ?? 0), 0).toFixed(2), assembled: Boolean(i.smtGoods), added: new Date(parts[0]?.createTime).toISOString() };
-  });
-  return { total, items };
+/** A board's settings that quotes here have no option for, and that JLCPCB would otherwise quietly set back. */
+function otherSettings(d, t) {
+  const g = d.pcbGoodsDetail, s = d.smtGoodsDetail, none = (v) => v == null || ['', 'no', 'nocode', '0', '0.0'].includes(String(v).toLowerCase());
+  const set = ['adornBestrow', 'columnSpacing', 'customerSestencilType', 'customerSestencilX', 'customerSestencilY', 'goldFingerBevel', 'halfHole', 'hdiGradeLevel', 'impedanceFlag', 'isAddCustomerCode', 'needTechnics', 'orderProductType', 'orderRemark',
+    'plateType', 'rowSpacing', 'showTagValue', 'stencilCompany', 'stencilNumber', 'stiffener', 'testProduct', 'insideCuprumThickness']
+    .filter((k) => !none(g[k]) && String(g[k]) !== String(t.pcbGoodsRequest[k]));
+  if (g.goldThickness > 1) set.push('gold thickness');
+  if ((g.markOnPcb?.markOnPcbType ?? 1) !== 1) set.push('mark on PCB');
+  const usual = Object.fromEntries(t.orderServiceAddCartVos.map((v) => [v.serviceConfigCode, v.configOptionShow]));
+  set.push(...d.orderServiceAddCartVoList.filter((v) => v.configOptionShow !== (usual[v.serviceConfigCode] ?? 'No')).map((v) => `${v.serviceConfigShow}: ${v.configOptionShow}`));
+  if (s.confirmFile) set.push('confirm parts placement');
+  if (s.spellBoardType !== 1 || !none(s.edgeRails) || s.increaseWidth || s.increaseLength) set.push('panel or edge rails');
+  if (!none(s.fiducials) || s.patchType !== 'all' || s.allPatchNum !== g.stencilCounts) set.push('how many boards are assembled, or fiducials');
+  if (s.serviceRecordVos.some((v) => v.fileAccessId || v.personalRemark)) set.push('an assembly note or file');
+  return set;
 }
 
-/** Take one item, named by its code, out of the cart. */
-export async function removeFromCart(code) {
-  const before = await listCart();
-  const hits = before.items.filter((i) => i.code === code);
-  if (hits.length !== 1) throw new Error(`The cart has ${hits.length ? 'several items' : 'no item'} with the code ${code}`);
-  await signedIn('removeFromCart', { id: hits[0].id }, { write: true });
-  const after = await listCart();
-  if (after.total !== before.total - 1 || after.items.some((i) => i.id === hits[0].id)) throw new Error('JLCPCB accepted the removal but the cart does not show it. Check the cart on jlcpcb.com');
-  return { removed: hits[0], items: after.total };
+/** Change an item in the cart in place, as the cart's Edit Order does. Saves only when it costs exactly `confirm`; without `confirm` it only says what would change. */
+export async function editCartItem(code, { confirm, ...changes }) {
+  const { item } = await findInCart(code);
+  const given = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined));
+  const { country, description, ...asked } = given;
+  const no = Object.keys(asked).filter((k) => !(item.kind === 'pcb' ? ['gerber', 'bom', 'cpl', 'qty', 'colour', 'thickness', 'finish', 'copper'] : ['material', 'colour', 'finish', 'tolerance', 'buildTime', 'qty']).includes(k));
+  if (no.length) throw new Error(`${item.name} is ${item.kind === 'pcb' ? 'a board' : 'a part'}, which has no ${no.join(' or ')} to change here`);
+  if (!Object.keys(asked).length && !description) throw new Error('Nothing to change was given');
+  const look = item.kind === 'pcb' ? boardInCart : partInCart;
+  const { was, held } = await look(item);
+  const { gerber, ...choices } = asked;
+  const all = { ...was, buildTime: undefined, ...choices, country }; // `held` knows the build time
+  const q = item.kind === 'pcb' ? await price(gerber, all, held) : await editPart(item.kind, all, held);
+  if (q.assembly?.missing.length && confirm !== undefined) throw new Error(`Not saved: ${q.assembly.missing.map((m) => `${m.refs} ${m.why}`).join('; ')}`);
+  const { save, ...now } = q;
+  const answer = { item: { code, name: item.name }, before: { ...was, usd: item.usd }, after: now };
+  if (confirm === undefined) return { saved: false, ...answer, next: `Nothing has changed yet. To save, get the user's yes to $${q.priceUSD.toFixed(2)} and call again with confirm_total_usd ${q.priceUSD.toFixed(2)}` };
+  if (Number(confirm) !== q.priceUSD) throw new Error(`Not saved. The total is $${q.priceUSD.toFixed(2)} before shipping; save it only once the user has agreed to that total, with confirm_total_usd ${q.priceUSD.toFixed(2)}`);
+  const cart = await save(description);
+  // Look at what the cart holds now, rather than trust that an accepted save did all of it.
+  const { was: is } = await look(cart.item), same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  const wrong = Object.keys(was).filter((k) => !['buildTime', 'used_for'].includes(k) && !same(is[k], choices[k] ?? was[k]));
+  if (cart.item.usd !== q.priceUSD) wrong.push('total');
+  if (description && !is.used_for.toLowerCase().startsWith(description.toLowerCase())) wrong.push('used_for');
+  if (wrong.length) throw new Error(`JLCPCB accepted the change but the cart does not show it (${wrong.join(', ')}). Check the cart on jlcpcb.com before trying again`);
+  return { saved: true, ...answer, cart };
+}
+
+/** An assembled board's settings in the cart, and what it takes to save it back in the same place. */
+async function boardInCart(item) {
+  if (!item.assembled) throw new Error('Only assembled boards can be edited here. Edit this one in the cart on jlcpcb.com');
+  const d = await signedIn('boardInCart', { cartAccessId: item.id });
+  const g = d.pcbGoodsDetail, s = d.smtGoodsDetail, t = templates[g.stencilLayer];
+  const finish = Object.keys(FINISHES).find((k) => FINISHES[k] === g.adornPut);
+  const other = t && finish ? otherSettings(d, t) : [`${g.stencilLayer} layers, ${g.adornPut}`];
+  if (other.length) throw new Error(`This board has settings that editing here would lose (${other.join('; ')}). Edit it in the cart on jlcpcb.com`);
+  // JLCPCB gives each file a new id on every look; the number it was uploaded under is in its address.
+  const fileNo = (type) => s.smtGoodsFileRecords.find((f) => f.smtFileType === type)?.smtFileUrl.match(/([0-9a-f]{32})\.\w+$/)?.[1];
+  if (!fileNo('bom') || !fileNo('coordinate')) throw new Error('JLCPCB does not show which parts files this board has. Edit it in the cart on jlcpcb.com');
+  const was = { qty: g.stencilCounts, colour: g.adornColor, thickness: Number(g.stencilPly), finish, copper: Number(g.cuprumThickness), assembly: s.pcbAType === 1 ? 'economic' : 'standard' };
+  const held = {
+    id: item.id, fileId: g.fileAccessId, name: item.name, hours: g.shoppingCart.buildTime, side: s.patchLocation, category: s.smtCategoryKeyId, bomNo: fileNo('bom'), cplNo: fileNo('coordinate'),
+    config: s.serviceRecordVos.map((v) => ({ serviceItemCode: v.serviceItemCode, childCode: v.childCode })),
+  };
+  return { was: { ...was, used_for: s.categoryNameEn.trim() }, held };
 }
 
 const inDomain = (c) => c.domain === 'jlcpcb.com' || c.domain.endsWith('.jlcpcb.com');
