@@ -1,0 +1,712 @@
+{
+ "2": {
+  "batchNum": null,
+  "achieveDate": null,
+  "originOrderAchieveDateNum": null,
+  "calculationCostsType": 1,
+  "steelmeshGoodsRequest": null,
+  "pcbGoodsRequest": {
+   "adornBestrow": 1,
+   "adornColor": "Green",
+   "adornPut": "OSP",
+   "backToSingle": false,
+   "charFontColor": "White",
+   "cuprumThickness": 1,
+   "customerSestencilType": 1,
+   "customerSestencilX": 1,
+   "customerSestencilY": 1,
+   "edaOrderUrl": null,
+   "edgeGrindingFlag": true,
+   "fileAccessId": null,
+   "goldFingerBevel": 0,
+   "goldThickness": 1,
+   "goodsType": 1,
+   "halfHole": "no",
+   "hdiGradeLevel": 0,
+   "hdiStackupType": "",
+   "halfHoleNumber": null,
+   "impedanceFlag": null,
+   "impedanceTemplateCode": null,
+   "insideCuprumThickness": null,
+   "isAddCustomerCode": "no",
+   "laminationLevels": [],
+   "needTechnics": 0,
+   "orderProductType": 1,
+   "orderRemark": "",
+   "pcbGoodsAccessId": null,
+   "plateType": 1,
+   "promptLanguageType": null,
+   "sestencilCountX": null,
+   "sestencilCountY": null,
+   "shoppingCartAccessId": null,
+   "stencilCompany": 1,
+   "stencilCounts": 5,
+   "stencilLayer": 2,
+   "stencilLength": 30,
+   "stencilLengthInch": 30,
+   "stencilNumber": 1,
+   "stencilPly": "1.6",
+   "stencilWidth": 20,
+   "stencilWidthInch": 20,
+   "stiffener": "NO",
+   "technicsSize": null,
+   "rowSpacing": 0,
+   "columnSpacing": 0,
+   "rowSpacingInch": 0,
+   "columnSpacingInch": 0,
+   "technicsSizeInch": null,
+   "technologyDiscernRecordId": null,
+   "testProduct": 2,
+   "useNewCalculation": true,
+   "orderPlateBrandName": "无要求",
+   "showTagValue": "FR4 TG135",
+   "edaSoftware": null,
+   "pcbBlindViaHoleInfoDTOList": [],
+   "shopCartPcbProcessEditorInfo": {
+    "pcbProcessEditorOutputResultDTO": {
+     "processDataFileId": "",
+     "topImgFileId": "",
+     "botImgFileId": ""
+    },
+    "shopCartPcbUlInfoDTO": {
+     "boardIdentifyNumber": "",
+     "rotation": 0
+    }
+   },
+   "pcbCountersinkHoleInfo": null,
+   "backDrillingVO": {
+    "fileInfoVOList": []
+   },
+   "markOnPcb": {
+    "markOnPcbType": 1
+   }
+  },
+  "edaLink": null,
+  "orderServiceConfigVos": [
+   {
+    "serviceConfigAccessId": "f83a7517dd02444d900ac527194cea8c",
+    "serviceConfigShow": "Min via hole size/diameter",
+    "configOptionAccessId": "4b54c699cb784c3f85b0fd95c66a3a2b",
+    "configOptionShow": "0.3mm/(0.4/0.45mm)"
+   },
+   {
+    "serviceConfigAccessId": "19b7f8bcc0d445328c3bcd15135c5f35",
+    "serviceConfigShow": "order_plate_brand",
+    "configOptionAccessId": "8841f6b4033a4158a1bb29707a88f945",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "852d76e999e648e4afabc7ba863564f4",
+    "serviceConfigShow": "Blind Slots",
+    "configOptionAccessId": "a90ee67ab2984f2e934e37dc3766d9a4",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "6a5f7e56400949edbe8c5e38d4ffc2fe",
+    "serviceConfigShow": "Via Plating Method",
+    "configOptionAccessId": "ea89cc85dad346ae907f909456115389",
+    "configOptionShow": "Not Specified"
+   },
+   {
+    "serviceConfigAccessId": "ff69288ae79b4f9eaa6aa663d446ba10",
+    "serviceConfigShow": "Press-Fit Hole",
+    "configOptionAccessId": "5a1eafccaa2c4772abd77e587ee09b3a",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "5a164d5a5cd843a08c89d1cfeb2c3e41",
+    "serviceConfigShow": "4-Wire Kelvin Test",
+    "configOptionAccessId": "43509f3586a1484395defaa016b914df",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "3cca2d658a4b4fcab1d12f89fa006394",
+    "serviceConfigShow": "Material Type",
+    "configOptionAccessId": "8b0ffaca40684210985ec62922ea2bf0",
+    "configOptionShow": "FR4-Standard TG 135-140"
+   },
+   {
+    "serviceConfigAccessId": "c0817330b6494f67983eb5bc0bc6f242",
+    "serviceConfigShow": "Paper between PCBs",
+    "configOptionAccessId": "69cc0b0a7b9446b9bd9b791cdadb4593",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "a8d3cbcfae5c47a3ae9381a52cbc1cee",
+    "serviceConfigShow": "Appearance Quality",
+    "configOptionAccessId": "f6c45c9097fb40d584e24f331748a975",
+    "configOptionShow": "IPC Class 2 Standard"
+   },
+   {
+    "serviceConfigAccessId": "74bc1fde5e13431cb83c5c5a2d9e9a19",
+    "serviceConfigShow": "Confirm Production file",
+    "configOptionAccessId": "7b243f7058fd4c79bc5d865e9ff70410",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "8a9384d3acdf459b806cb353561859f3",
+    "serviceConfigShow": "Silkscreen Technology",
+    "configOptionAccessId": "f87cab772ea24acbbb8efdf14a79362f",
+    "configOptionShow": "Ink-jet Printing Silkscreen"
+   },
+   {
+    "serviceConfigAccessId": "96e1d3b4ac1f4be2bfcd4b525244b7c9",
+    "serviceConfigShow": "Package Box",
+    "configOptionAccessId": "b3082b7e05ea46cd899b2078f76ef8ed",
+    "configOptionShow": "With JLCPCB logo"
+   },
+   {
+    "serviceConfigAccessId": "775967da198346b68293f7c67edaa5ee",
+    "serviceConfigShow": "Inspection Report",
+    "configOptionAccessId": "6ee58fb34dcf43f1ae6ed31485c84310",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "46f37a541b064100b0a62c2cb6aaba48",
+    "serviceConfigShow": "Board Outline Tolerance",
+    "configOptionAccessId": "76cb84ae9c9a485881136ea02e753717",
+    "configOptionShow": "±0.2mm(Regular)"
+   },
+   {
+    "serviceConfigAccessId": "8630864f4f014dc2a680816bade604bc",
+    "serviceConfigShow": "Edge Plating",
+    "configOptionAccessId": "107743b376514db58f49b672f2fad07f",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "18521ed0d20a4d7ebe66588749a80935",
+    "serviceConfigShow": "UL Marking",
+    "configOptionAccessId": "eb09299c39f1422398b99551b10e86bd",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "0ff578fb84d347ea9208c3958a8a550b",
+    "serviceConfigShow": "Countersink Hole",
+    "configOptionAccessId": "486194756fb240fdaff997e91ea3a82d",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "d1492377479b4d6f85ff999cb8dc0098",
+    "serviceConfigShow": "Humidity Indicator Card",
+    "configOptionAccessId": "29b09285e9b24385bfe690b1502c37e6",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "dae19911cec340a584ca3c0c5c21fa6d",
+    "serviceConfigShow": "Need 2D Barcode",
+    "configOptionAccessId": "fa510a5b5dab4a5199fe2d46b7b40bff",
+    "configOptionShow": "Don't Add"
+   }
+  ],
+  "smtGoodRequest": null,
+  "holidayFlag": null,
+  "editCartFlag": false,
+  "orderServiceAddCartVos": [
+   {
+    "serviceConfigCode": "MVHC",
+    "serviceConfigName": "最小孔径/外径",
+    "serviceConfigShow": "Min via hole size/diameter",
+    "configOptionName": "0.3mm(免费)(外径0.4/0.45)",
+    "configOptionShow": "0.3mm/(0.4/0.45mm)",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "OR_BR",
+    "serviceConfigName": "指定板材品牌",
+    "serviceConfigShow": "order_plate_brand",
+    "configOptionName": "无要求",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "BVH",
+    "serviceConfigName": "盲槽",
+    "serviceConfigShow": "Blind Slots",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "VAPG",
+    "serviceConfigName": "过孔沉铜方式",
+    "serviceConfigShow": "Via Plating Method",
+    "configOptionName": "不指定",
+    "configOptionShow": "Not Specified",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "PTH",
+    "serviceConfigName": "压接孔",
+    "serviceConfigShow": "Press-Fit Hole",
+    "configOptionName": "没有",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "4WKT",
+    "serviceConfigName": "四线低阻测试",
+    "serviceConfigShow": "4-Wire Kelvin Test",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "FT155",
+    "serviceConfigName": "FR-4 TG155",
+    "serviceConfigShow": "Material Type",
+    "configOptionName": "无要求",
+    "configOptionShow": "FR4-Standard TG 135-140",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "PPBP",
+    "serviceConfigName": "隔白纸服务",
+    "serviceConfigShow": "Paper between PCBs",
+    "configOptionName": "不隔纸",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "AQ",
+    "serviceConfigName": "板面外观要求",
+    "serviceConfigShow": "Appearance Quality",
+    "configOptionName": "按IPC二级标准",
+    "configOptionShow": "IPC Class 2 Standard",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "CPF",
+    "serviceConfigName": "确认生产稿",
+    "serviceConfigShow": "Confirm Production file",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "SI_TE",
+    "serviceConfigName": "字符工艺",
+    "serviceConfigShow": "Silkscreen Technology",
+    "configOptionName": "字符打印或网版印刷",
+    "configOptionShow": "Ink-jet Printing Silkscreen",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "PK_BOX",
+    "serviceConfigName": "包装要求",
+    "serviceConfigShow": "Package Box",
+    "configOptionName": "JLCPCB盒子",
+    "configOptionShow": "With JLCPCB logo",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "IR",
+    "serviceConfigName": "出货报告",
+    "serviceConfigShow": "Inspection Report",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "BOT",
+    "serviceConfigName": "锣边外形公差",
+    "serviceConfigShow": "Board Outline Tolerance",
+    "configOptionName": "普锣±0.2mm",
+    "configOptionShow": "±0.2mm(Regular)",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "ME_TR",
+    "serviceConfigName": "金属包边",
+    "serviceConfigShow": "Edge Plating",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "N2B",
+    "serviceConfigName": "二维码需求",
+    "serviceConfigShow": "Need 2D Barcode",
+    "configOptionName": "不增加",
+    "configOptionShow": "Don't Add",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "UL",
+    "serviceConfigName": "UL",
+    "serviceConfigShow": "UL Marking",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "CKHE",
+    "serviceConfigName": "沉头孔",
+    "serviceConfigShow": "Countersink Hole",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   }
+  ]
+ },
+ "4": {
+  "batchNum": null,
+  "achieveDate": null,
+  "originOrderAchieveDateNum": null,
+  "calculationCostsType": 1,
+  "steelmeshGoodsRequest": null,
+  "pcbGoodsRequest": {
+   "adornBestrow": 3,
+   "adornColor": "Green",
+   "adornPut": "HASL(with lead)",
+   "backToSingle": false,
+   "charFontColor": "White",
+   "cuprumThickness": 1,
+   "customerSestencilType": 1,
+   "customerSestencilX": 1,
+   "customerSestencilY": 1,
+   "edaOrderUrl": null,
+   "edgeGrindingFlag": true,
+   "fileAccessId": null,
+   "goldFingerBevel": 0,
+   "goldThickness": 1,
+   "goodsType": 1,
+   "halfHole": "no",
+   "hdiGradeLevel": 0,
+   "hdiStackupType": "",
+   "halfHoleNumber": null,
+   "impedanceFlag": "no",
+   "impedanceTemplateCode": null,
+   "insideCuprumThickness": 0.5,
+   "isAddCustomerCode": "no",
+   "laminationLevels": [],
+   "needTechnics": 0,
+   "orderProductType": 1,
+   "orderRemark": "",
+   "pcbGoodsAccessId": null,
+   "plateType": 1,
+   "promptLanguageType": null,
+   "sestencilCountX": null,
+   "sestencilCountY": null,
+   "shoppingCartAccessId": null,
+   "stencilCompany": 1,
+   "stencilCounts": 5,
+   "stencilLayer": 4,
+   "stencilLength": 30,
+   "stencilLengthInch": 30,
+   "stencilNumber": 1,
+   "stencilPly": "1.6",
+   "stencilWidth": 20,
+   "stencilWidthInch": 20,
+   "stiffener": "NO",
+   "technicsSize": null,
+   "rowSpacing": 0,
+   "columnSpacing": 0,
+   "rowSpacingInch": 0,
+   "columnSpacingInch": 0,
+   "technicsSizeInch": null,
+   "technologyDiscernRecordId": null,
+   "testProduct": 2,
+   "useNewCalculation": true,
+   "orderPlateBrandName": "无要求",
+   "showTagValue": "FR4 TG135",
+   "edaSoftware": null,
+   "pcbBlindViaHoleInfoDTOList": [],
+   "shopCartPcbProcessEditorInfo": {
+    "pcbProcessEditorOutputResultDTO": {
+     "processDataFileId": "",
+     "topImgFileId": "",
+     "botImgFileId": ""
+    },
+    "shopCartPcbUlInfoDTO": {
+     "boardIdentifyNumber": "",
+     "rotation": 0
+    }
+   },
+   "pcbCountersinkHoleInfo": null,
+   "backDrillingVO": null,
+   "markOnPcb": {
+    "markOnPcbType": 1
+   }
+  },
+  "edaLink": null,
+  "orderServiceConfigVos": [
+   {
+    "serviceConfigAccessId": "f83a7517dd02444d900ac527194cea8c",
+    "serviceConfigShow": "Min via hole size/diameter",
+    "configOptionAccessId": "4b54c699cb784c3f85b0fd95c66a3a2b",
+    "configOptionShow": "0.3mm/(0.4/0.45mm)"
+   },
+   {
+    "serviceConfigAccessId": "19b7f8bcc0d445328c3bcd15135c5f35",
+    "serviceConfigShow": "order_plate_brand",
+    "configOptionAccessId": "8841f6b4033a4158a1bb29707a88f945",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "852d76e999e648e4afabc7ba863564f4",
+    "serviceConfigShow": "Blind Slots",
+    "configOptionAccessId": "a90ee67ab2984f2e934e37dc3766d9a4",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "6a5f7e56400949edbe8c5e38d4ffc2fe",
+    "serviceConfigShow": "Via Plating Method",
+    "configOptionAccessId": "ea89cc85dad346ae907f909456115389",
+    "configOptionShow": "Not Specified"
+   },
+   {
+    "serviceConfigAccessId": "ff69288ae79b4f9eaa6aa663d446ba10",
+    "serviceConfigShow": "Press-Fit Hole",
+    "configOptionAccessId": "5a1eafccaa2c4772abd77e587ee09b3a",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "5a164d5a5cd843a08c89d1cfeb2c3e41",
+    "serviceConfigShow": "4-Wire Kelvin Test",
+    "configOptionAccessId": "43509f3586a1484395defaa016b914df",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "3cca2d658a4b4fcab1d12f89fa006394",
+    "serviceConfigShow": "Material Type",
+    "configOptionAccessId": "8b0ffaca40684210985ec62922ea2bf0",
+    "configOptionShow": "FR4-Standard TG 135-140"
+   },
+   {
+    "serviceConfigAccessId": "c0817330b6494f67983eb5bc0bc6f242",
+    "serviceConfigShow": "Paper between PCBs",
+    "configOptionAccessId": "69cc0b0a7b9446b9bd9b791cdadb4593",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "a8d3cbcfae5c47a3ae9381a52cbc1cee",
+    "serviceConfigShow": "Appearance Quality",
+    "configOptionAccessId": "f6c45c9097fb40d584e24f331748a975",
+    "configOptionShow": "IPC Class 2 Standard"
+   },
+   {
+    "serviceConfigAccessId": "74bc1fde5e13431cb83c5c5a2d9e9a19",
+    "serviceConfigShow": "Confirm Production file",
+    "configOptionAccessId": "7b243f7058fd4c79bc5d865e9ff70410",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "8a9384d3acdf459b806cb353561859f3",
+    "serviceConfigShow": "Silkscreen Technology",
+    "configOptionAccessId": "f87cab772ea24acbbb8efdf14a79362f",
+    "configOptionShow": "Ink-jet Printing Silkscreen"
+   },
+   {
+    "serviceConfigAccessId": "96e1d3b4ac1f4be2bfcd4b525244b7c9",
+    "serviceConfigShow": "Package Box",
+    "configOptionAccessId": "b3082b7e05ea46cd899b2078f76ef8ed",
+    "configOptionShow": "With JLCPCB logo"
+   },
+   {
+    "serviceConfigAccessId": "775967da198346b68293f7c67edaa5ee",
+    "serviceConfigShow": "Inspection Report",
+    "configOptionAccessId": "6ee58fb34dcf43f1ae6ed31485c84310",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "46f37a541b064100b0a62c2cb6aaba48",
+    "serviceConfigShow": "Board Outline Tolerance",
+    "configOptionAccessId": "76cb84ae9c9a485881136ea02e753717",
+    "configOptionShow": "±0.2mm(Regular)"
+   },
+   {
+    "serviceConfigAccessId": "8630864f4f014dc2a680816bade604bc",
+    "serviceConfigShow": "Edge Plating",
+    "configOptionAccessId": "107743b376514db58f49b672f2fad07f",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "18521ed0d20a4d7ebe66588749a80935",
+    "serviceConfigShow": "UL Marking",
+    "configOptionAccessId": "eb09299c39f1422398b99551b10e86bd",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "0ff578fb84d347ea9208c3958a8a550b",
+    "serviceConfigShow": "Countersink Hole",
+    "configOptionAccessId": "486194756fb240fdaff997e91ea3a82d",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "4ed148985cd74cd7acf404cddc829da9",
+    "serviceConfigShow": "Backdrill",
+    "configOptionAccessId": "61ce7c93306d4fb987aea5568e8ae89a",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "d1492377479b4d6f85ff999cb8dc0098",
+    "serviceConfigShow": "Humidity Indicator Card",
+    "configOptionAccessId": "29b09285e9b24385bfe690b1502c37e6",
+    "configOptionShow": "No"
+   },
+   {
+    "serviceConfigAccessId": "dae19911cec340a584ca3c0c5c21fa6d",
+    "serviceConfigShow": "Need 2D Barcode",
+    "configOptionAccessId": "fa510a5b5dab4a5199fe2d46b7b40bff",
+    "configOptionShow": "Don't Add"
+   }
+  ],
+  "smtGoodRequest": null,
+  "holidayFlag": null,
+  "editCartFlag": false,
+  "orderServiceAddCartVos": [
+   {
+    "serviceConfigCode": "MVHC",
+    "serviceConfigName": "最小孔径/外径",
+    "serviceConfigShow": "Min via hole size/diameter",
+    "configOptionName": "0.3mm(免费)(外径0.4/0.45)",
+    "configOptionShow": "0.3mm/(0.4/0.45mm)",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "OR_BR",
+    "serviceConfigName": "指定板材品牌",
+    "serviceConfigShow": "order_plate_brand",
+    "configOptionName": "无要求",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "BVH",
+    "serviceConfigName": "盲槽",
+    "serviceConfigShow": "Blind Slots",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "VAPG",
+    "serviceConfigName": "过孔沉铜方式",
+    "serviceConfigShow": "Via Plating Method",
+    "configOptionName": "不指定",
+    "configOptionShow": "Not Specified",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "PTH",
+    "serviceConfigName": "压接孔",
+    "serviceConfigShow": "Press-Fit Hole",
+    "configOptionName": "没有",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "4WKT",
+    "serviceConfigName": "四线低阻测试",
+    "serviceConfigShow": "4-Wire Kelvin Test",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "FT155",
+    "serviceConfigName": "FR-4 TG155",
+    "serviceConfigShow": "Material Type",
+    "configOptionName": "无要求",
+    "configOptionShow": "FR4-Standard TG 135-140",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "PPBP",
+    "serviceConfigName": "隔白纸服务",
+    "serviceConfigShow": "Paper between PCBs",
+    "configOptionName": "不隔纸",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "AQ",
+    "serviceConfigName": "板面外观要求",
+    "serviceConfigShow": "Appearance Quality",
+    "configOptionName": "按IPC二级标准",
+    "configOptionShow": "IPC Class 2 Standard",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "CPF",
+    "serviceConfigName": "确认生产稿",
+    "serviceConfigShow": "Confirm Production file",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "SI_TE",
+    "serviceConfigName": "字符工艺",
+    "serviceConfigShow": "Silkscreen Technology",
+    "configOptionName": "字符打印或网版印刷",
+    "configOptionShow": "Ink-jet Printing Silkscreen",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "PK_BOX",
+    "serviceConfigName": "包装要求",
+    "serviceConfigShow": "Package Box",
+    "configOptionName": "JLCPCB盒子",
+    "configOptionShow": "With JLCPCB logo",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "IR",
+    "serviceConfigName": "出货报告",
+    "serviceConfigShow": "Inspection Report",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "BOT",
+    "serviceConfigName": "锣边外形公差",
+    "serviceConfigShow": "Board Outline Tolerance",
+    "configOptionName": "普锣±0.2mm",
+    "configOptionShow": "±0.2mm(Regular)",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "ME_TR",
+    "serviceConfigName": "金属包边",
+    "serviceConfigShow": "Edge Plating",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "N2B",
+    "serviceConfigName": "二维码需求",
+    "serviceConfigShow": "Need 2D Barcode",
+    "configOptionName": "不增加",
+    "configOptionShow": "Don't Add",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "UL",
+    "serviceConfigName": "UL",
+    "serviceConfigShow": "UL Marking",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "CKHE",
+    "serviceConfigName": "沉头孔",
+    "serviceConfigShow": "Countersink Hole",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   },
+   {
+    "serviceConfigCode": "BKDG",
+    "serviceConfigName": "背钻",
+    "serviceConfigShow": "Backdrill",
+    "configOptionName": "不需要",
+    "configOptionShow": "No",
+    "serviceFee": 0
+   }
+  ]
+ }
+}

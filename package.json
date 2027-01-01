@@ -1,0 +1,24 @@
+{
+  "name": "vibe-manufacturing",
+  "version": "0.1.0",
+  "description": "Prices, part stock and the cart at manufacturers, for AI assistants. Runs on your own computer. Never orders or pays.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "vibe-manufacturing": "server.mjs"
+  },
+  "files": [
+    "server.mjs",
+    "sign-in.mjs",
+    "manufacturers"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "api-anything": "0.12.0",
+    "read-excel-file": "9.3.35",
+    "zod": "4.6.7"
+  }
+}
