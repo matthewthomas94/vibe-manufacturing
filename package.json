@@ -2,6 +2,7 @@
   "name": "vibe-manufacturing",
   "version": "0.1.0",
   "description": "Prices, part stock and the cart at manufacturers, for AI assistants. Runs on your own computer. Never orders or pays.",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "bin": {

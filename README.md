@@ -50,9 +50,8 @@ and so does part stock.
 
 - **Unofficial.** Not made or endorsed by any manufacturer. It uses the same private requests as their websites, so it can
   stop working without notice, and a manufacturer can close accounts under its own terms.
-- **Early days.** Board, 3D print and CNC prices matched the manufacturers' own pages when checked. Saving an assembled board to
-  the cart works. Saving a 3D print or CNC part hasn't been tried on a real cart yet, and neither have signing in through the
-  window or `remove_from_cart`.
+- **Early days.** Board, 3D print and CNC prices matched the manufacturers' own pages when checked. Saving boards, 3D
+  prints and CNC parts to a real cart works. Signing in through the window and `remove_from_cart` haven't been tried yet.
 - **Uploads.** Quotes send your design files to the manufacturer. `check_bom` sends only part numbers.
 - **Cart.** Saving needs the exact total you agreed to. `save_pcb_to_cart` works for assembled boards, and refuses if a part is missing.
   Saving goes ahead under the manufacturer's terms of use, as on its website.
@@ -70,3 +69,5 @@ and how to recognise and keep a sign-in. Another way of making parts, such as sh
 `process` in `server.mjs`.
 
 Built on [API Anything](https://github.com/goodnight000/api-anything).
+
+MIT licensed. See [LICENSE](LICENSE).
