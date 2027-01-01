@@ -2,7 +2,7 @@
  "name": "jlcpcb",
  "displayName": "JLCPCB",
  "baseUrl": "https://cart.jlcpcb.com",
- "description": "JLCPCB, JLC3DP and JLCCNC quote pages: boards, assembly, 3D prints and CNC parts, shipping, part stock, and saving to the cart. Nothing here orders or pays.",
+ "description": "JLCPCB, JLC3DP and JLCCNC quote pages: boards, assembly, 3D prints and CNC parts, shipping, part stock, saving to the cart, and listing and cancelling orders. Nothing here orders or pays.",
  "operations": [
   {
    "name": "uploadGerber",
@@ -2648,6 +2648,291 @@
      "at": [
       "body",
       "json:/operationType"
+     ]
+    }
+   ],
+   "response": {
+    "shape": {
+     "code": "number"
+    }
+   }
+  },
+  {
+   "name": "orderBatches",
+   "description": "Checkouts on this account, newest first.",
+   "readOnly": true,
+   "request": {
+    "method": "POST",
+    "url": "https://cart.jlcpcb.com/api/overseas-core-platform/orderCenter/selectPersonBatch",
+    "headers": {
+     "accept": "application/json",
+     "x-xsrf-token": "x",
+     "secretkey": "x",
+     "content-type": "application/json"
+    },
+    "body": "{\"fromType\": 3, \"currentPage\": 1, \"pageRows\": 0, \"searchKey\": null}"
+   },
+   "trigger": {
+    "url": "https://cart.jlcpcb.com/quote"
+   },
+   "match": {
+    "method": "POST",
+    "host": "cart.jlcpcb.com",
+    "path": "/api/overseas-core-platform/orderCenter/selectPersonBatch"
+   },
+   "params": [
+    {
+     "name": "key",
+     "type": "string",
+     "description": "keyId from secretKey"
+    },
+    {
+     "name": "pageRows",
+     "type": "number",
+     "description": ""
+    },
+    {
+     "name": "searchKey",
+     "type": "string",
+     "description": "",
+     "required": false
+    }
+   ],
+   "slots": [
+    {
+     "ref": "cookie:XSRF-TOKEN",
+     "at": [
+      "header:x-xsrf-token"
+     ]
+    },
+    {
+     "param": "key",
+     "at": [
+      "header:secretkey"
+     ]
+    },
+    {
+     "param": "pageRows",
+     "at": [
+      "body",
+      "json:/pageRows"
+     ]
+    },
+    {
+     "param": "searchKey",
+     "at": [
+      "body",
+      "json:/searchKey"
+     ]
+    }
+   ],
+   "response": {
+    "shape": {
+     "code": "number"
+    }
+   }
+  },
+  {
+   "name": "ordersInBatch",
+   "description": "The orders in one checkout, with data.unionOrderInfoVOList[].canCancelOrder.",
+   "readOnly": true,
+   "request": {
+    "method": "POST",
+    "url": "https://cart.jlcpcb.com/api/overseas-core-platform/orderCenter/selectPersonOrder",
+    "headers": {
+     "accept": "application/json",
+     "x-xsrf-token": "x",
+     "secretkey": "x",
+     "content-type": "application/json"
+    },
+    "body": "{\"batchNum\": \"\", \"paySuccess\": false}"
+   },
+   "trigger": {
+    "url": "https://cart.jlcpcb.com/quote"
+   },
+   "match": {
+    "method": "POST",
+    "host": "cart.jlcpcb.com",
+    "path": "/api/overseas-core-platform/orderCenter/selectPersonOrder"
+   },
+   "params": [
+    {
+     "name": "key",
+     "type": "string",
+     "description": "keyId from secretKey"
+    },
+    {
+     "name": "batchNum",
+     "type": "string",
+     "description": ""
+    },
+    {
+     "name": "paySuccess",
+     "type": "boolean",
+     "description": ""
+    }
+   ],
+   "slots": [
+    {
+     "ref": "cookie:XSRF-TOKEN",
+     "at": [
+      "header:x-xsrf-token"
+     ]
+    },
+    {
+     "param": "key",
+     "at": [
+      "header:secretkey"
+     ]
+    },
+    {
+     "param": "batchNum",
+     "at": [
+      "body",
+      "json:/batchNum"
+     ]
+    },
+    {
+     "param": "paySuccess",
+     "at": [
+      "body",
+      "json:/paySuccess"
+     ]
+    }
+   ],
+   "response": {
+    "shape": {
+     "code": "number"
+    }
+   }
+  },
+  {
+   "name": "cancelReasons",
+   "description": "Reasons JLCPCB offers for cancelling.",
+   "readOnly": true,
+   "request": {
+    "method": "POST",
+    "url": "https://cart.jlcpcb.com/api/overseas-pcb-order/v1/dictionaryCache/queryCancelReasonDictionary",
+    "headers": {
+     "accept": "application/json",
+     "x-xsrf-token": "x",
+     "secretkey": "x",
+     "content-type": "application/json"
+    },
+    "body": "{\"needShippingFlag\": false}"
+   },
+   "trigger": {
+    "url": "https://cart.jlcpcb.com/quote"
+   },
+   "match": {
+    "method": "POST",
+    "host": "cart.jlcpcb.com",
+    "path": "/api/overseas-pcb-order/v1/dictionaryCache/queryCancelReasonDictionary"
+   },
+   "params": [
+    {
+     "name": "key",
+     "type": "string",
+     "description": "keyId from secretKey"
+    },
+    {
+     "name": "needShippingFlag",
+     "type": "boolean",
+     "description": ""
+    }
+   ],
+   "slots": [
+    {
+     "ref": "cookie:XSRF-TOKEN",
+     "at": [
+      "header:x-xsrf-token"
+     ]
+    },
+    {
+     "param": "key",
+     "at": [
+      "header:secretkey"
+     ]
+    },
+    {
+     "param": "needShippingFlag",
+     "at": [
+      "body",
+      "json:/needShippingFlag"
+     ]
+    }
+   ],
+   "response": {
+    "shape": {
+     "code": "number"
+    }
+   }
+  },
+  {
+   "name": "cancelOrder",
+   "description": "Cancel orders before production. Cannot be undone.",
+   "readOnly": false,
+   "request": {
+    "method": "POST",
+    "url": "https://cart.jlcpcb.com/api/overseas-core-platform/orderCenter/cancelOrder",
+    "headers": {
+     "accept": "application/json",
+     "x-xsrf-token": "x",
+     "secretkey": "x",
+     "content-type": "application/json"
+    },
+    "body": "{\"batchNum\": \"\", \"orders\": []}"
+   },
+   "trigger": {
+    "url": "https://cart.jlcpcb.com/quote"
+   },
+   "match": {
+    "method": "POST",
+    "host": "cart.jlcpcb.com",
+    "path": "/api/overseas-core-platform/orderCenter/cancelOrder"
+   },
+   "params": [
+    {
+     "name": "key",
+     "type": "string",
+     "description": "keyId from secretKey"
+    },
+    {
+     "name": "batchNum",
+     "type": "string",
+     "description": ""
+    },
+    {
+     "name": "orders",
+     "type": "array",
+     "description": ""
+    }
+   ],
+   "slots": [
+    {
+     "ref": "cookie:XSRF-TOKEN",
+     "at": [
+      "header:x-xsrf-token"
+     ]
+    },
+    {
+     "param": "key",
+     "at": [
+      "header:secretkey"
+     ]
+    },
+    {
+     "param": "batchNum",
+     "at": [
+      "body",
+      "json:/batchNum"
+     ]
+    },
+    {
+     "param": "orders",
+     "at": [
+      "body",
+      "json:/orders"
      ]
     }
    ],

@@ -15,7 +15,7 @@ const names = Object.keys(manufacturers);
 const server = new McpServer({ name: 'vibe-manufacturing', version: '0.1.0' }, {
   instructions: 'Prices and prepares manufacturing orders. Nothing here orders or pays: the user does that on the manufacturer\'s website. '
     + 'Quotes upload design files to the manufacturer, so only quote files the user asked to have quoted. '
-    + 'Before save_pcb_to_cart or save_part_to_cart, show the user the total and get their yes. Before remove_from_cart, name the item and get their yes.',
+    + 'Before save_pcb_to_cart or save_part_to_cart, show the user the total and get their yes. Before remove_from_cart, name the item and get their yes. Before cancel_order, name the order and its file, and get their yes.',
 });
 
 const manufacturer = z.enum(names).describe('Which manufacturer');
@@ -93,6 +93,9 @@ tool('save_part_to_cart', 'Save a 3D print or CNC part to the user\'s cart at th
   WRITES, (m, a) => m.addPartToCart(a.process, a.model, { ...partChoices(a), description: a.used_for, confirm: a.confirm_total_usd }));
 tool('view_cart', 'List what is in the user\'s cart.', { manufacturer }, READS, (m) => m.listCart());
 tool('remove_from_cart', 'Remove one item from the user\'s cart. Cannot be undone, so get the user\'s yes first.', { manufacturer, code: z.string().describe('The item\'s code from view_cart') }, { readOnlyHint: false, destructiveHint: true }, (m, a) => m.removeFromCart(a.code));
+tool('view_orders', 'List the user\'s latest orders at the manufacturer, with their status and whether each can still be cancelled.', { manufacturer, checkouts: z.number().int().min(1).max(15).default(3).describe('How many checkouts to go back. One can hold several orders') }, READS, (m, a) => m.listOrders(a.checkouts));
+tool('cancel_order', 'Cancel an order the user has placed, before production starts. Cannot be undone, so get the user\'s yes to this order first. Anything listed under the order\'s "includes" is cancelled with it.',
+  { manufacturer, order: z.string().min(1).describe('The order number from view_orders'), reason: z.string().min(1).describe('The user\'s reason. A wrong value lists the choices. Anything else goes as "Other: why"') }, { readOnlyHint: false, destructiveHint: true }, (m, a) => m.cancelOrder(a.order, a.reason));
 tool('find_parts', 'Search the manufacturer\'s assembly parts: stock, price and type.', { manufacturer, query: z.string().describe('An LCSC number or words') }, READS, (m, a) => m.findPart(a.query));
 tool('check_bom', 'Check every line of a parts list against the manufacturer\'s stock. Sends only the part numbers.', { manufacturer, bom, quantity: z.number().int().positive().default(5) }, READS, (m, a) => m.checkBom(a.bom, { qty: a.quantity }));
 

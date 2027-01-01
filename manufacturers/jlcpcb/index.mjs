@@ -1,4 +1,4 @@
-// JLCPCB: circuit boards, with or without assembly. 3D prints and CNC parts are in parts.mjs.
+// JLCPCB: circuit boards, with or without assembly. 3D prints and CNC parts are in parts.mjs, placed orders in orders.mjs.
 // Nothing in this file can place an order or pay.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { readSheet } from 'read-excel-file/node';
 import { asFile, forgetKey, jlc, NOT_SIGNED_IN, pick, shippingOptions, signedIn, signedInNow, sleep } from './request.mjs';
 
+export { cancelOrder, listOrders } from './orders.mjs';
 export { addPartToCart, partOptions, quotePart } from './parts.mjs';
 export { signedInNow };
 

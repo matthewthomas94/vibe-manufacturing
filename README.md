@@ -9,7 +9,7 @@ It runs on your own computer, signed in as you. **It can't order or pay:** you d
 | JLC3DP, through JLCPCB | 3D prints in resin, nylon, plastic and metal: materials, finishes, price, shipping, cart |
 | JLCCNC, through JLCPCB | CNC parts in metal and plastic: materials, finishes, tolerances, price, shipping, cart |
 
-JLC3DP and JLCCNC share JLCPCB's sign-in and cart, so they count as one manufacturer here.
+JLC3DP and JLCCNC share JLCPCB's sign-in, cart and orders, so they count as one manufacturer here.
 
 ## Install
 
@@ -51,10 +51,13 @@ and so does part stock.
 - **Unofficial.** Not made or endorsed by any manufacturer. It uses the same private requests as their websites, so it can
   stop working without notice, and a manufacturer can close accounts under its own terms.
 - **Early days.** Board, 3D print and CNC prices matched the manufacturers' own pages when checked. Saving boards, 3D
-  prints and CNC parts to a real cart works. Signing in through the window and `remove_from_cart` haven't been tried yet.
+  prints and CNC parts to a real cart works. Signing in through the window, `remove_from_cart` and a real `cancel_order` haven't been tried yet.
 - **Uploads.** Quotes send your design files to the manufacturer. `check_bom` sends only part numbers.
 - **Cart.** Saving needs the exact total you agreed to. `save_pcb_to_cart` works for assembled boards, and refuses if a part is missing.
   Saving goes ahead under the manufacturer's terms of use, as on its website.
+- **Orders.** `view_orders` lists what you've ordered and whether each can still be cancelled. `cancel_order` cancels one only before
+  production starts, which is the manufacturer's own rule. It can't be undone, and the refund is up to the manufacturer. A board's
+  assembly is cancelled with the board.
 - **3D prints and CNC.** One body per file: `part_options` lists what each process can make. Threads, inserts, engraving or
   other work that needs a drawing isn't covered, nor are CNC tolerances tighter than the ones listed. The manufacturer
   reviews each part after you order and can change the price.
@@ -64,7 +67,7 @@ and so does part stock.
 ## Adding a manufacturer
 
 Add a folder to `manufacturers/` and list it in `server.mjs`. Its `index.mjs` exports the functions the tools call:
-`quote`, `addToCart`, `partOptions`, `quotePart`, `addPartToCart`, `listCart`, `removeFromCart`, `findPart`, `checkBom`, `signedInNow`, and `signIn` with the page to open
+`quote`, `addToCart`, `partOptions`, `quotePart`, `addPartToCart`, `listCart`, `removeFromCart`, `listOrders`, `cancelOrder`, `findPart`, `checkBom`, `signedInNow`, and `signIn` with the page to open
 and how to recognise and keep a sign-in. Another way of making parts, such as sheet metal, also needs adding to
 `process` in `server.mjs`.
 
